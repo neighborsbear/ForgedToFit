@@ -1,0 +1,24 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.neighborsbear.forgedtofit.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "AnvilMenuMixin",
+    "BucketItemMixin",
+    "DispenseMixin",
+    "EnchantmentMixin",
+    "ItemStackMixin",
+    "ItemUtilsMixin",
+    "PlayerMixin",
+    "TridentItemMixin"
+  ],
+  "client": [
+    "client.AnvilScreenMixin",
+    "client.HumanoidModelMixin",
+    "client.PlayerRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

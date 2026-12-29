@@ -1,0 +1,9 @@
+{
+  "values": [
+    "#forgedtofit:daggers",
+    {
+      "id": "#farmersdelight:tools/knives",
+      "required": false
+    }
+  ]
+}

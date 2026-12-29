@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "forgedtofit:feature",
+      "feature": "staff"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "  S",
+    " S ",
+    "S  "
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "forgedtofit:staff",
+    "count": 1
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "minecraft:flame",
+      "required": false
+    },
+    {
+      "id": "forgedtofit:frost",
+      "required": false
+    }
+  ]
+}

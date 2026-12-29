@@ -1,0 +1,6 @@
+{
+  "parent": "forgedtofit:item/scythe",
+  "textures": {
+    "layer0": "forgedtofit:item/netherite_scythe"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "values": [
+    {
+      "id": "forgedtofit:impact",
+      "required": false
+    },
+    {
+      "id": "forgedtofit:backstabbing",
+      "required": false
+    },
+    {
+      "id": "forgedtofit:full_charge",
+      "required": false
+    },
+    {
+      "id": "forgedtofit:frost",
+      "required": false
+    },
+    {
+      "id": "forgedtofit:frost_aspect",
+      "required": false
+    },
+    {
+      "id": "forgedtofit:oblige",
+      "required": false
+    }
+  ]
+}

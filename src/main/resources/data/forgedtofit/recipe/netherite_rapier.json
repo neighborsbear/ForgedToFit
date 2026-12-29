@@ -1,0 +1,22 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "forgedtofit:feature",
+      "feature": "rapier"
+    }
+  ],
+  "type": "minecraft:smithing_transform",
+  "template": {
+    "item": "minecraft:netherite_upgrade_smithing_template"
+  },
+  "base": {
+    "item": "forgedtofit:diamond_rapier"
+  },
+  "addition": {
+    "item": "minecraft:netherite_ingot"
+  },
+  "result": {
+    "id": "forgedtofit:netherite_rapier",
+    "count": 1
+  }
+}

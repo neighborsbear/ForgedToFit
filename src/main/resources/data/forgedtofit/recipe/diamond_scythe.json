@@ -1,0 +1,27 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "forgedtofit:feature",
+      "feature": "scythe"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "MMM",
+    "  S",
+    "  S"
+  ],
+  "key": {
+    "M": {
+      "item": "minecraft:diamond"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "forgedtofit:diamond_scythe",
+    "count": 1
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "plugin": "com.neighborsbear.forgedtofit.spear.compat.SpearModMixinPlugin",
+  "package": "com.neighborsbear.forgedtofit.mixin.spear",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "TridentItemMixin"
+  ],
+  "client": [
+    "AbstractZombieModelMixin",
+    "HumanoidModelMixin",
+    "ItemInHandLayerMixin",
+    "ItemInHandLayerSaveMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

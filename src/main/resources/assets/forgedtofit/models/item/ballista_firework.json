@@ -1,0 +1,6 @@
+{
+  "parent": "forgedtofit:item/ballista",
+  "textures": {
+    "layer0": "forgedtofit:item/ballista_firework"
+  }
+}

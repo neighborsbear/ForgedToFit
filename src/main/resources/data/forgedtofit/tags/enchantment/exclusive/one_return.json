@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "minecraft:loyalty",
+      "required": false
+    },
+    {
+      "id": "forgedtofit:oblige",
+      "required": false
+    }
+  ]
+}

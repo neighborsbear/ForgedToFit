@@ -1,0 +1,26 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "forgedtofit:feature",
+      "feature": "gun"
+    }
+  ],
+  "description": {
+    "translate": "enchantment.forgedtofit.full_charge"
+  },
+  "supported_items": "#forgedtofit:enchantable/gun",
+  "weight": 3,
+  "max_level": 2,
+  "min_cost": {
+    "base": 12,
+    "per_level_above_first": 16
+  },
+  "max_cost": {
+    "base": 50,
+    "per_level_above_first": 0
+  },
+  "anvil_cost": 4,
+  "slots": [
+    "mainhand"
+  ]
+}

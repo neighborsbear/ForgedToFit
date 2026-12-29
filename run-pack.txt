@@ -1,0 +1,4 @@
+# Mods that are tried together with this one: gradlew runGameTestServer -Ppack
+maven.modrinth:farmers-delight:XTVZDOol
+maven.modrinth:curios:8lywiRts
+maven.modrinth:backported-spears:2b3BMK4E

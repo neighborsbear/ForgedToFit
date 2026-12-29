@@ -1,0 +1,6 @@
+{
+  "parent": "forgedtofit:item/worn",
+  "textures": {
+    "layer0": "forgedtofit:item/golden_gauntlet"
+  }
+}

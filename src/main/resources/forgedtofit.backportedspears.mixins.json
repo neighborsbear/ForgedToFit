@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.neighborsbear.forgedtofit.mixin.backportedspears",
+  "plugin": "com.neighborsbear.forgedtofit.spear.compat.SpearModMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "ItemStackMixin",
+    "SpearsMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

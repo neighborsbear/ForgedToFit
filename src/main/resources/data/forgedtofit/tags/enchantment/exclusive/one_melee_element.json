@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "minecraft:fire_aspect",
+      "required": false
+    },
+    {
+      "id": "forgedtofit:frost_aspect",
+      "required": false
+    }
+  ]
+}

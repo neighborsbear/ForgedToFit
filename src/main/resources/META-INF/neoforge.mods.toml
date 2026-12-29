@@ -1,0 +1,79 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+issueTrackerURL = "https://github.com/neighborsbear/ForgedToFit/issues"
+
+[[mods]]
+modId = "forgedtofit"
+version = "${mod_version}"
+displayName = "Forged to Fit"
+authors = "neighborsbear"
+logoFile = "logo.png"
+logoBlur = false
+description = '''
+Weapons that fit in with the vanilla ones, each with its own way to fight: daggers, gauntlets, rapiers, scythes, staves, hammers, a pillow, a musket and better shields. Enchantments go together more freely and anvils stay affordable. Every feature can be switched off.
+'''
+
+[[mixins]]
+config = "forgedtofit.mixins.json"
+[[mixins]]
+config = "forgedtofit.spear.mixins.json"
+[[mixins]]
+config = "forgedtofit.backportedspears.mixins.json"
+[[mixins]]
+config = "forgedtofit.vanillabackport.mixins.json"
+
+[[accessTransformers]]
+file = "META-INF/accesstransformer.cfg"
+
+[[dependencies.forgedtofit]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.200,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.forgedtofit]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1]"
+ordering = "NONE"
+side = "BOTH"
+
+# Everything below is optional.
+[[dependencies.forgedtofit]]
+modId = "spears"
+type = "optional"
+versionRange = "[1.8.2,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.forgedtofit]]
+modId = "vanillabackport"
+type = "optional"
+versionRange = "[1.2,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.forgedtofit]]
+modId = "farmersdelight"
+type = "optional"
+versionRange = "[1.2,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.forgedtofit]]
+modId = "curios"
+type = "optional"
+versionRange = "[9.0,)"
+ordering = "AFTER"
+side = "BOTH"
+
+# Its features are part of this mod.
+[[dependencies.forgedtofit]]
+modId = "tridentspear"
+type = "incompatible"
+versionRange = "[0,)"
+ordering = "NONE"
+side = "BOTH"
+reason = "Forged to Fit already contains Trident Spear Backport"

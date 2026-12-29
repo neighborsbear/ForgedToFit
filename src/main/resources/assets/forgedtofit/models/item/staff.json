@@ -1,0 +1,6 @@
+{
+  "parent": "forgedtofit:item/long",
+  "textures": {
+    "layer0": "forgedtofit:item/staff"
+  }
+}

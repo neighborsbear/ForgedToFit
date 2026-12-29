@@ -1,0 +1,110 @@
+{
+  "item.musket.shoot": {
+    "subtitle": "subtitles.forgedtofit.item.musket.shoot",
+    "sounds": [
+      {
+        "name": "minecraft:entity.firework_rocket.large_blast",
+        "type": "event",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:entity.firework_rocket.blast",
+        "type": "event",
+        "pitch": 0.5
+      }
+    ]
+  },
+  "item.musket.load": {
+    "subtitle": "subtitles.forgedtofit.item.musket.load",
+    "sounds": [
+      {
+        "name": "minecraft:item.crossbow.loading_middle",
+        "type": "event"
+      }
+    ]
+  },
+  "item.musket.loaded": {
+    "subtitle": "subtitles.forgedtofit.item.musket.loaded",
+    "sounds": [
+      {
+        "name": "minecraft:item.crossbow.loading_end",
+        "type": "event",
+        "pitch": 0.8
+      }
+    ]
+  },
+  "item.musket.click": {
+    "subtitle": "subtitles.forgedtofit.item.musket.click",
+    "sounds": [
+      {
+        "name": "minecraft:block.dispenser.fail",
+        "type": "event"
+      }
+    ]
+  },
+  "item.dagger.throw": {
+    "subtitle": "subtitles.forgedtofit.item.dagger.throw",
+    "sounds": [
+      {
+        "name": "minecraft:item.trident.throw",
+        "type": "event",
+        "pitch": 1.5,
+        "volume": 0.7
+      }
+    ]
+  },
+  "item.dagger.hit": {
+    "subtitle": "subtitles.forgedtofit.item.dagger.hit",
+    "sounds": [
+      {
+        "name": "minecraft:item.trident.hit_ground",
+        "type": "event",
+        "pitch": 1.6,
+        "volume": 0.8
+      }
+    ]
+  },
+  "item.dagger.backstab": {
+    "subtitle": "subtitles.forgedtofit.item.dagger.backstab",
+    "sounds": [
+      {
+        "name": "minecraft:entity.player.attack.crit",
+        "type": "event",
+        "pitch": 0.8
+      }
+    ]
+  },
+  "item.gauntlet.guard": {
+    "subtitle": "subtitles.forgedtofit.item.gauntlet.guard",
+    "sounds": [
+      {
+        "name": "minecraft:item.shield.block",
+        "type": "event",
+        "pitch": 1.4,
+        "volume": 0.7
+      }
+    ]
+  },
+  "item.staff.spin": {
+    "subtitle": "subtitles.forgedtofit.item.staff.spin",
+    "sounds": [
+      {
+        "name": "minecraft:entity.player.attack.sweep",
+        "type": "event",
+        "pitch": 1.3,
+        "volume": 0.6
+      }
+    ]
+  },
+  "item.pillow.hit": {
+    "subtitle": "subtitles.forgedtofit.item.pillow.hit",
+    "sounds": [
+      {
+        "name": "minecraft:block.wool.hit",
+        "type": "event",
+        "pitch": 0.9,
+        "volume": 2.0
+      }
+    ]
+  }
+}
