@@ -1,4 +1,4 @@
-"""The logo: a scythe, its blade still glowing from the forge, on an anvil.
+"""The logo: two daggers on an anvil, still glowing from the forge.
 
 python3 tools/make_logo.py <folder with anvil.png and anvil_top.png from the game> [big.png]
 """
@@ -81,43 +81,33 @@ for (x0, y0, z0), (x1, y1, z1) in (((2, 0, 2), (14, 4, 14)), ((4, 4, 3), (12, 5,
 scene = Scene(view, SCALE, (W * 0.5, W * 0.62))
 scene.voxels(anvil, lambda p: (p[0] - 8, p[1] - 14.5, p[2] - 8))
 
-# The scythe, head down, its blade along the anvil. The blade is hot, most of all at the point.
-image = np.array(Image.open('src/main/resources/assets/forgedtofit/textures/item/iron_scythe.png').convert('RGBA'))
+# Two daggers, points down, side by side. The blades are hot, most of all at the points.
+image = np.array(Image.open('src/main/resources/assets/forgedtofit/textures/item/iron_dagger.png').convert('RGBA'))
+dagger = {(x, 15 - y): image[y, x, :3].astype(float) for y in range(16) for x in range(16) if image[y, x, 3] > 60}
+far = max(x + y for x, y in dagger)
 hot, cold = {}, {}
-for y in range(16):
-    for x in range(16):
-        if image[y, x, 3] <= 60:
-            continue
-        color = image[y, x, :3].astype(float)
-        if color[0] > color[2] + 15:  # wood
-            cold[(x, 15 - y, 0)] = tuple(color)
-            continue
-        heat = np.clip((13 - x) / 9, 0, 1)
-        bright = 0.6 + 0.62 * color.sum() / 765
-        glow = np.array([228, 62, 20]) * (1 - heat) + np.array([255, 200, 70]) * heat
-        mix = min(1, 0.35 + heat * 1.6)
-        hot[(x, 15 - y, 0)] = tuple(np.clip((color * (1 - mix) + glow * mix) * bright, 0, 255))
-SIZE = 1.55
-TURN = np.radians(-160)
+for (x, y), color in dagger.items():
+    heat = np.clip((x + y - 13) / (far - 13), 0, 1)
+    glow = np.array([228, 62, 20]) * (1 - heat) + np.array([255, 200, 70]) * heat
+    mix = min(1, heat * 2.2)
+    bright = 1 if heat == 0 else 0.6 + 0.62 * color.sum() / 765
+    (hot if heat > 0.25 else cold)[(x, y, 0)] = tuple(np.clip((color * (1 - mix) + glow * mix) * bright, 0, 255))
+SIZE, LEAN, APART = 1.5, np.radians(27), 3.4
 
 
-def turned(x, y):
-    """Turned upside down: the end of the handle, bottom left in the icon, goes to the top."""
-    x, y = x - 8, y - 8
-    return (x * np.cos(TURN) - y * np.sin(TURN)) * SIZE, (x * np.sin(TURN) + y * np.cos(TURN)) * SIZE
+def placed(way):
+    """way: 1 leans to the right, -1 to the left."""
+    def place(p):
+        along, across = (far + 2 - p[0] - p[1]) * 0.5 ** 0.5 * SIZE, (p[0] - p[1]) * 0.5 ** 0.5 * SIZE
+        x = along * np.sin(LEAN) + across * np.cos(LEAN)
+        y = along * np.cos(LEAN) - across * np.sin(LEAN)
+        return way * (x + APART), y + 1.6, (p[2] - 0.5) * 1.6 * way
+    return place
 
 
-edge = [turned(x + i, y + j) for x, y, _ in {**hot, **cold} for i in (0, 1) for j in (0, 1)]
-low, middle = min(p[1] for p in edge), (min(p[0] for p in edge) + max(p[0] for p in edge)) / 2
-
-
-def standing(p):
-    x, y = turned(p[0], p[1])
-    return x - middle, y - low + 1.5, (p[2] - 0.5) * 1.6
-
-
-scene.voxels(cold, standing)
-scene.voxels(hot, standing, glow=True)
+for way in (1, -1):
+    scene.voxels(cold, placed(way))
+    scene.voxels(hot, placed(way), glow=True)
 
 # Sparks from the point.
 rng = np.random.default_rng(5)
