@@ -92,9 +92,10 @@ for (x, y), color in dagger.items():
     mix = min(1, heat * 2.5)
     bright = 1 if heat == 0 else 0.62 + 0.62 * color.sum() / 765
     (hot if heat > 0.2 else cold)[(x, y, 0)] = tuple(np.clip((color * (1 - mix) + glow * mix) * bright, 0, 255))
-SIZE, LEAN, CROSS = 1.55, np.radians(34), 17
-# They face the viewer more than the anvil does, so that the cross stays a cross.
-face = np.linalg.inv(turn('y', -32)) @ turn('y', -8)
+SIZE, LEAN, CROSS, LIFT = 1.65, np.radians(52), 17.5, 3.2
+# They face the viewer straight on and are lit from the middle, so that one mirrors the other.
+face = np.linalg.inv(turn('y', -32))
+APART = 1.3
 
 
 def placed(way):
@@ -103,7 +104,8 @@ def placed(way):
         along, across = (far + 2 - p[0] - p[1]) * 0.5 ** 0.5 * SIZE, (p[0] - p[1]) * 0.5 ** 0.5 * SIZE
         x = (along - CROSS) * np.sin(LEAN) + across * np.cos(LEAN)
         y = along * np.cos(LEAN) - across * np.sin(LEAN)
-        return face @ np.array([way * x, y + 2.4, way * 1.3 + (p[2] - 0.5) * 1.6 * way])
+        # The one in front would look lower, seen from above.
+        return face @ np.array([way * x, y + LIFT + way * APART * np.tan(np.radians(24)), way * APART + (p[2] - 0.5) * 1.6 * way])
     return place
 
 
@@ -111,7 +113,8 @@ def tinted(cells, share):
     return {at: tuple(c * share for c in color) for at, color in cells.items()}
 
 
-for way, share in ((1, 1), (-1, 0.8)):
+scene.light = np.array([0, 0.62, 0.78])
+for way, share in ((1, 1), (-1, 0.88)):
     scene.voxels(tinted(cold, share), placed(way))
     scene.voxels(tinted(hot, share), placed(way), glow=True)
 
