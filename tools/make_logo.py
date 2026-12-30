@@ -92,7 +92,7 @@ for (x, y), color in dagger.items():
     mix = min(1, heat * 2.5)
     bright = 1 if heat == 0 else 0.62 + 0.62 * color.sum() / 765
     (hot if heat > 0.2 else cold)[(x, y, 0)] = tuple(np.clip((color * (1 - mix) + glow * mix) * bright, 0, 255))
-SIZE, LEAN, CROSS = 1.55, np.radians(40), 12.5
+SIZE, LEAN, CROSS = 1.55, np.radians(34), 17
 # They face the viewer more than the anvil does, so that the cross stays a cross.
 face = np.linalg.inv(turn('y', -32)) @ turn('y', -8)
 
@@ -100,7 +100,7 @@ face = np.linalg.inv(turn('y', -32)) @ turn('y', -8)
 def placed(way):
     """way: 1 leans to the right, in front; -1 to the left, behind."""
     def place(p):
-        along, across = (far + 2 - p[0] - p[1]) * 0.5 ** 0.5 * SIZE, (p[1] - p[0]) * 0.5 ** 0.5 * SIZE
+        along, across = (far + 2 - p[0] - p[1]) * 0.5 ** 0.5 * SIZE, (p[0] - p[1]) * 0.5 ** 0.5 * SIZE
         x = (along - CROSS) * np.sin(LEAN) + across * np.cos(LEAN)
         y = along * np.cos(LEAN) - across * np.sin(LEAN)
         return face @ np.array([way * x, y + 2.4, way * 1.3 + (p[2] - 0.5) * 1.6 * way])
