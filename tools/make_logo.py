@@ -1,6 +1,6 @@
-"""The logo: a dagger, still glowing from the forge, on an anvil.
+"""The logo: a scythe, its blade still glowing from the forge, on an anvil.
 
-python3 tools/make_logo.py <folder with anvil.png, anvil_top.png and ascii.png from the game> [big.png]
+python3 tools/make_logo.py <folder with anvil.png and anvil_top.png from the game> [big.png]
 """
 import sys
 import numpy as np
@@ -67,7 +67,7 @@ def pixels(name):
 
 
 view = turn('x', 24) @ turn('y', -32)
-SCALE = 38
+SCALE = 34
 
 # The anvil, one cube for each pixel of the game's own model, in the colours of its texture.
 side, top = pixels('anvil'), pixels('anvil_top')
@@ -78,29 +78,42 @@ for (x0, y0, z0), (x1, y1, z1) in (((2, 0, 2), (14, 4, 14)), ((4, 4, 3), (12, 5,
             for z in range(z0, z1):
                 base = top.get((x, z)) if y == 15 else None
                 anvil[(z, y, x)] = tuple(min(255, int(c * 1.25) + 12) for c in base or side.get((z, 15 - y), (68, 68, 68)))
-scene = Scene(view, SCALE, (W * 0.5, W * 0.51))
+scene = Scene(view, SCALE, (W * 0.5, W * 0.62))
 scene.voxels(anvil, lambda p: (p[0] - 8, p[1] - 14.5, p[2] - 8))
 
-# The dagger, point down. The blade is hot, most of all at the point.
-image = np.array(Image.open('src/main/resources/assets/forgedtofit/textures/item/iron_dagger.png').convert('RGBA'))
-dagger = {(x, 15 - y): tuple(int(c) for c in image[y, x, :3]) for y in range(16) for x in range(16) if image[y, x, 3] > 60}
-far = max(x + y for x, y in dagger)
+# The scythe, head down, its blade along the anvil. The blade is hot, most of all at the point.
+image = np.array(Image.open('src/main/resources/assets/forgedtofit/textures/item/iron_scythe.png').convert('RGBA'))
 hot, cold = {}, {}
-for (x, y), color in dagger.items():
-    heat = np.clip((x + y - 13) / (far - 13), 0, 1)
-    bright = 0.75 + 0.45 * sum(color) / 765
-    if heat > 0:
-        glow = np.array([225, 60, 20]) * (1 - heat) + np.array([255, 214, 90]) * heat
-        mix = min(1, heat * 2.2)
-        color = tuple(np.clip((np.array(color) * (1 - mix) + glow * mix) * bright, 0, 255))
-    (hot if heat > 0.25 else cold)[(x, y, 0)] = color
-half = 0.5 ** 0.5
-SIZE = 1.25
+for y in range(16):
+    for x in range(16):
+        if image[y, x, 3] <= 60:
+            continue
+        color = image[y, x, :3].astype(float)
+        if color[0] > color[2] + 15:  # wood
+            cold[(x, 15 - y, 0)] = tuple(color)
+            continue
+        heat = np.clip((13 - x) / 9, 0, 1)
+        bright = 0.6 + 0.62 * color.sum() / 765
+        glow = np.array([228, 62, 20]) * (1 - heat) + np.array([255, 200, 70]) * heat
+        mix = min(1, 0.35 + heat * 1.6)
+        hot[(x, 15 - y, 0)] = tuple(np.clip((color * (1 - mix) + glow * mix) * bright, 0, 255))
+SIZE = 1.55
+TURN = np.radians(-160)
+
+
+def turned(x, y):
+    """Turned upside down: the end of the handle, bottom left in the icon, goes to the top."""
+    x, y = x - 8, y - 8
+    return (x * np.cos(TURN) - y * np.sin(TURN)) * SIZE, (x * np.sin(TURN) + y * np.cos(TURN)) * SIZE
+
+
+edge = [turned(x + i, y + j) for x, y, _ in {**hot, **cold} for i in (0, 1) for j in (0, 1)]
+low, middle = min(p[1] for p in edge), (min(p[0] for p in edge) + max(p[0] for p in edge)) / 2
 
 
 def standing(p):
-    along, across = (p[0] + p[1]) * half, (p[0] - p[1]) * half
-    return across * SIZE + 0.2, 1.3 + ((far + 2) * half - along) * SIZE, (p[2] - 0.5) * 1.6
+    x, y = turned(p[0], p[1])
+    return x - middle, y - low + 1.5, (p[2] - 0.5) * 1.6
 
 
 scene.voxels(cold, standing)
@@ -117,7 +130,7 @@ for i in range(16):
 ys, xs = np.mgrid[0:W, 0:W] / W
 t = np.clip(np.hypot(xs - 0.5, ys - 0.5) / 0.75, 0, 1)[..., None]
 wall = np.array([176, 74, 52]) * (1 - t) + np.array([74, 26, 34]) * t
-light = np.exp(-((xs - 0.5) ** 2 + (ys - 0.42) ** 2) / (2 * 0.2 ** 2))[..., None] * 0.8
+light = np.exp(-((xs - 0.5) ** 2 + (ys - 0.52) ** 2) / (2 * 0.2 ** 2))[..., None] * 0.8
 img = Image.fromarray((wall * (1 - light) + np.array([255, 176, 74]) * light).astype(np.uint8))
 
 
@@ -129,32 +142,6 @@ def put(image, solid, blur=26, drop=(-14, 30)):
 
 
 put(*scene.image())
-
-# The name in the game's own letters, with the light from above.
-sheet = np.array(Image.open(f'{TEXTURES}/ascii.png').convert('RGBA'))[..., 3] > 0
-
-
-def letter(char):
-    row, column = ord(char) // 16 * 8, ord(char) % 16 * 8
-    dots = sheet[row:row + 7, column:column + 8]
-    return dots[:, :np.nonzero(dots.any(0))[0].max() + 1]
-
-
-def write(text, scale, y, top, bottom):
-    name = Scene(turn('x', 14), scale, (W * 0.5, W * y))
-    glyphs = [letter(c) if c != ' ' else np.zeros((7, 3), bool) for c in text]
-    left = -(sum(g.shape[1] + 1 for g in glyphs) - 1) / 2
-    for dots in glyphs:
-        cells = {(x, 6 - row, 0): tuple(int(b + (t - b) * (6 - row) / 6) for t, b in zip(top, bottom)) for row, x in zip(*np.nonzero(dots))}
-        name.voxels(cells, lambda p: (left + p[0], p[1] - 3.5, (p[2] - 0.5) * 1.8))
-        left += dots.shape[1] + 1
-    image, solid = name.image()
-    put(Image.new('RGB', (W, W), (52, 16, 22)), solid.filter(ImageFilter.MaxFilter(25)), 16, (0, 16))
-    img.paste(image, (0, 0), solid)
-
-
-write('FORGED', 34, 0.775, (255, 232, 96), (240, 120, 30))
-write('TO FIT', 26, 0.92, (255, 255, 255), (214, 206, 204))
 
 img.resize((400, 400), Image.LANCZOS).save('src/main/resources/logo.png')
 if len(sys.argv) > 2:
