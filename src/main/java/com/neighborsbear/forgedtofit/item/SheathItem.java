@@ -1,5 +1,6 @@
 package com.neighborsbear.forgedtofit.item;
 
+import com.neighborsbear.forgedtofit.combat.Blades;
 import java.util.List;
 import java.util.Optional;
 
@@ -67,7 +68,7 @@ public class SheathItem extends Item {
     }
 
     private static boolean fits(SheathContents contents, ItemStack stack) {
-        return stack.is(ModTags.SHEATHABLE) && contents.room() > 0;
+        return Blades.isBlade(stack) && contents.room() > 0;
     }
 
     @Override

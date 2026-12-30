@@ -165,6 +165,7 @@ FEATURES = {
     'infinite_buckets': ('Endless buckets', '무한 양동이', '모루에서 양동이에 무한을 붙임'),
     'shield_thorns': ('Thorns on shields', '방패에 가시', '막은 공격을 되돌려 줌'),
     'combine_enchantments': ('Combine enchantments', '인챈트 함께 붙이기', '강타, 살충, 찌르기만 하나씩'),
+    'other_mods': ('Weapons of other mods', '다른 모드의 무기', '이름이 낫, 단검, 레이피어인 다른 모드의 무기도 같은 방식으로 싸움. 태그에 넣은 무기는 항상 적용'),
     'anvil_cost': ('Gentle anvils', '모루 비용', '쓸수록 비싸지지 않고 한도가 없음'),
 }
 
@@ -301,14 +302,22 @@ def tag(path, values, optional=False):
 def tags():
     item = f'{ID}/tags/item'
     group = lambda name: f'#{ID}:{name}'
-    tag(f'{item}/daggers', of('dagger'))
+    # Tags that other mods use for the same thing. Whatever is in them fights by the rules here too.
+    def also(*names):
+        return [f'#c:{folder}{name}' for name in names for folder in ('tools/', '')]
+
+    def kind(path, own, *names):
+        write(f'data/{item}/{path}.json', {'values': own + [{'id': name, 'required': False} for name in also(*names)]})
+        write(f'data/c/tags/item/tools/{names[0]}.json', {'values': own})
+    kind('daggers', of('dagger'), 'dagger', 'daggers')
     tag(f'{item}/sheathable', [group('daggers'), '#farmersdelight:tools/knives'])
-    tag(f'{item}/gauntlets', of('gauntlet'))
-    tag(f'{item}/rapiers', of('rapier'))
-    tag(f'{item}/scythes', of('scythe') + ours('reaper'))
+    kind('gauntlets', of('gauntlet'), 'gauntlet', 'gauntlets')
+    kind('rapiers', of('rapier'), 'rapier', 'rapiers')
+    kind('scythes', of('scythe') + ours('reaper'), 'scythe', 'scythes')
     tag(f'{item}/hammers', of('hammer'))
     tag(f'{item}/staves', ours('staff', 'adamant_staff'))
     tag(f'{item}/pillows', ours('pillow'))
+    write(f'data/{item}/keeps_own_rules.json', {'values': []})
     tag(f'{item}/guns', ours('musket'))
     tag(f'{item}/cartridges', ours('paper_cartridge'))
     tag(f'{item}/shields', ours(*(f'{name}_shield' for name in SHIELDS), 'warding_shield'))
@@ -349,6 +358,7 @@ def tags():
     tag(f'{exclusive}/one_creature', ['minecraft:smite', 'minecraft:bane_of_arthropods', 'minecraft:impaling'])
     tag(f'{exclusive}/one_arrow_element', ['minecraft:flame'] + ours('frost'), True)
     tag(f'{exclusive}/one_melee_element', ['minecraft:fire_aspect'] + ours('frost_aspect'), True)
+    tag(f'{exclusive}/one_sharpness', ['minecraft:sharpness'] + ours('impact'), True)
     tag(f'{exclusive}/one_return', ['minecraft:loyalty'] + ours('oblige'), True)
     tag('minecraft/tags/enchantment/exclusive_set/damage', ours('impact'), True)
     write(f'data/{ID}/curios/entities/player.json', {'entities': ['player'], 'slots': ['hands']})

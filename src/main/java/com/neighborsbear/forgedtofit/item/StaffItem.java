@@ -59,7 +59,14 @@ public class StaffItem extends Item {
     @Override
     public void onUseTick(Level level, LivingEntity user, ItemStack stack, int remaining) {
         int used = this.getUseDuration(stack, user) - remaining;
-        if (level.isClientSide || used == 0) {
+        if (!level.isClientSide) {
+            spin(level, user, stack, used, LivingEntity.getSlotForHand(user.getUsedItemHand()));
+        }
+    }
+
+    /** One tick of spinning, of any staff. */
+    public static void spin(Level level, LivingEntity user, ItemStack stack, int used, EquipmentSlot slot) {
+        if (used == 0) {
             return;
         }
         if (used % 8 == 1) {
@@ -69,7 +76,7 @@ public class StaffItem extends Item {
             pushAway(user);
         }
         if (used % WEAR_EVERY == 0) {
-            stack.hurtAndBreak(1, user, LivingEntity.getSlotForHand(user.getUsedItemHand()));
+            stack.hurtAndBreak(1, user, slot);
         }
     }
 

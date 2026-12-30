@@ -39,7 +39,7 @@ public final class Sheaths {
 
     /** Puts a blade away, if there is a sheath with room for it. */
     static boolean store(Player player, ItemStack blade) {
-        if (!Feature.DAGGER.on() || !blade.is(ModTags.SHEATHABLE)) {
+        if (!Feature.DAGGER.on() || !Blades.isBlade(blade)) {
             return false;
         }
         Inventory inventory = player.getInventory();

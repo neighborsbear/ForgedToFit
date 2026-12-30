@@ -1,5 +1,6 @@
 package com.neighborsbear.forgedtofit.combat;
 
+import com.neighborsbear.forgedtofit.api.Weapon;
 import com.neighborsbear.forgedtofit.ModContent;
 import com.neighborsbear.forgedtofit.ModTags;
 import com.neighborsbear.forgedtofit.spear.ThrowDamage;
@@ -40,7 +41,7 @@ public class ThrownBlade extends AbstractArrow implements ItemSupplier {
 
     /** Two thirds of what a stab does, half for a knife. Enchantments count the same way. */
     public static float share(ItemStack stack) {
-        return stack.is(ModTags.DAGGERS) ? 2.0F / 3.0F : 0.5F;
+        return Weapon.DAGGER.is(stack) ? 2.0F / 3.0F : 0.5F;
     }
 
     @Override

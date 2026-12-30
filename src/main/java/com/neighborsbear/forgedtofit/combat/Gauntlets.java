@@ -1,5 +1,7 @@
 package com.neighborsbear.forgedtofit.combat;
 
+import com.neighborsbear.forgedtofit.item.StaffItem;
+import com.neighborsbear.forgedtofit.api.Weapon;
 import java.util.Map;
 import java.util.WeakHashMap;
 
@@ -20,8 +22,8 @@ import net.neoforged.bus.api.SubscribeEvent;
 
 /** Gauntlets in the hand or, with Curios, in the hands slot; the guard; and which hand hits next. */
 public final class Gauntlets {
-    /** Players who guard with the gauntlet they wear. A gauntlet in the hand is simply used. */
-    private static final Map<Player, Boolean> GUARDING = new WeakHashMap<>();
+    /** Players who hold the right button without using an item, since which tick. Our own gauntlets and staves are simply used. */
+    private static final Map<Player, Integer> GUARDING = new WeakHashMap<>();
     /** Whether the next hit comes from the off hand, as the client said just before it. */
     private static final Map<Player, Boolean> OFFHAND = new WeakHashMap<>();
 
@@ -40,13 +42,33 @@ public final class Gauntlets {
 
     public static boolean isGuarding(LivingEntity entity) {
         return entity.isUsingItem() && entity.getUseItem().getItem() instanceof GauntletItem
-                || entity instanceof Player player && GUARDING.containsKey(player);
+                || entity instanceof Player player && GUARDING.containsKey(player) && !isStaff(player.getMainHandItem());
+    }
+
+    /** Items of other mods that are not used with the right button themselves, so that holding it is followed here. */
+    public static boolean isForeignGauntlet(ItemStack stack) {
+        return Weapon.GAUNTLET.is(stack) && !Weapon.hasOwnUse(stack);
+    }
+
+    private static boolean isStaff(ItemStack stack) {
+        return Weapon.STAFF.is(stack) && !Weapon.hasOwnUse(stack);
+    }
+
+    /** Whether the held right button means something here: a guard with the gauntlet worn or held, or a spinning staff. */
+    public static boolean canHold(Player player) {
+        ItemStack held = player.getMainHandItem();
+        return held.isEmpty() ? !worn(player).isEmpty() : isForeignGauntlet(held) || isStaff(held);
+    }
+
+    public static boolean isSpinning(LivingEntity entity) {
+        return entity.isUsingItem() && entity.getUseItem().getItem() instanceof StaffItem
+                || entity instanceof Player player && GUARDING.containsKey(player) && isStaff(player.getMainHandItem());
     }
 
     /** From the client: the bare hand's right button goes down or up. */
     public static void setGuarding(Player player, boolean on) {
-        if (on && player.getMainHandItem().isEmpty() && !worn(player).isEmpty()) {
-            GUARDING.put(player, true);
+        if (on && canHold(player)) {
+            GUARDING.put(player, player.tickCount);
         } else {
             GUARDING.remove(player);
         }
@@ -63,8 +85,11 @@ public final class Gauntlets {
     @SubscribeEvent
     static void onTick(PlayerTickEvent.Post event) {
         Player player = event.getEntity();
-        if (GUARDING.containsKey(player) && (!player.isAlive() || !player.getMainHandItem().isEmpty() || worn(player).isEmpty())) {
+        if (GUARDING.containsKey(player) && (!player.isAlive() || !canHold(player))) {
             GUARDING.remove(player);
+        }
+        if (!player.level().isClientSide && GUARDING.containsKey(player) && isSpinning(player)) {
+            StaffItem.spin(player.level(), player, player.getMainHandItem(), player.tickCount - GUARDING.get(player), EquipmentSlot.MAINHAND);
         }
     }
 
@@ -75,7 +100,7 @@ public final class Gauntlets {
             return;
         }
         event.setAmount(event.getAmount() * 0.5F);
-        ItemStack gauntlet = visible(entity);
+        ItemStack gauntlet = Weapon.GAUNTLET.is(entity.getMainHandItem()) ? entity.getMainHandItem() : worn(entity);
         gauntlet.hurtAndBreak(1, entity, EquipmentSlot.MAINHAND);
         entity.level().playSound(null, entity.getX(), entity.getY(), entity.getZ(), ModContent.GUARD.get(), SoundSource.PLAYERS, 0.8F, 0.9F + entity.getRandom().nextFloat() * 0.2F);
     }

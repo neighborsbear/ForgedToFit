@@ -26,8 +26,8 @@ public final class Poses {
             model.leftArm.xRot = -1.6F + model.head.xRot * 0.3F;
             model.leftArm.yRot = 0.65F;
             model.leftArm.zRot = 0.0F;
-        } else if (player.isUsingItem() && player.getUseItem().getItem() instanceof StaffItem) {
-            boolean right = (player.getUsedItemHand() == InteractionHand.MAIN_HAND) == (player.getMainArm() == HumanoidArm.RIGHT);
+        } else if (Gauntlets.isSpinning(player)) {
+            boolean right = (!player.isUsingItem() || player.getUsedItemHand() == InteractionHand.MAIN_HAND) == (player.getMainArm() == HumanoidArm.RIGHT);
             ModelPart arm = right ? model.rightArm : model.leftArm;
             arm.xRot = -1.5F;
             arm.yRot = 0.0F;

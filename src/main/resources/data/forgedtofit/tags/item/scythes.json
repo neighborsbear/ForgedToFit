@@ -6,6 +6,22 @@
     "forgedtofit:golden_scythe",
     "forgedtofit:diamond_scythe",
     "forgedtofit:netherite_scythe",
-    "forgedtofit:reaper"
+    "forgedtofit:reaper",
+    {
+      "id": "#c:tools/scythe",
+      "required": false
+    },
+    {
+      "id": "#c:scythe",
+      "required": false
+    },
+    {
+      "id": "#c:tools/scythes",
+      "required": false
+    },
+    {
+      "id": "#c:scythes",
+      "required": false
+    }
   ]
 }

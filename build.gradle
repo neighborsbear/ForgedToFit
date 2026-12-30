@@ -1,5 +1,6 @@
 plugins {
     id 'java'
+    id 'maven-publish'
     id 'net.neoforged.moddev' version '2.0.152'
 }
 
@@ -7,6 +8,8 @@ version = "${minecraft_version}-${mod_version}"
 group = 'com.neighborsbear.forgedtofit'
 base { archivesName = 'forgedtofit' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java.withSourcesJar()
+publishing.publications { mod(MavenPublication) { from components.java } }
 
 // Mods to run alongside, with -Ppack. Nothing of them is needed or built in.
 configurations { localRuntime; runtimeClasspath.extendsFrom localRuntime }

@@ -5,6 +5,22 @@
     "forgedtofit:iron_dagger",
     "forgedtofit:golden_dagger",
     "forgedtofit:diamond_dagger",
-    "forgedtofit:netherite_dagger"
+    "forgedtofit:netherite_dagger",
+    {
+      "id": "#c:tools/dagger",
+      "required": false
+    },
+    {
+      "id": "#c:dagger",
+      "required": false
+    },
+    {
+      "id": "#c:tools/daggers",
+      "required": false
+    },
+    {
+      "id": "#c:daggers",
+      "required": false
+    }
   ]
 }

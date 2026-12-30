@@ -1,5 +1,7 @@
 package com.neighborsbear.forgedtofit.combat;
 
+import com.neighborsbear.forgedtofit.item.DaggerItem;
+import com.neighborsbear.forgedtofit.api.Weapon;
 import com.neighborsbear.forgedtofit.ModContent;
 import com.neighborsbear.forgedtofit.ModTags;
 import com.neighborsbear.forgedtofit.spear.ThrowRules;
@@ -31,7 +33,7 @@ public final class Blades {
             return InteractionResultHolder.pass(held);
         }
         for (ItemStack each : new ItemStack[] {player.getMainHandItem(), player.getOffhandItem()}) {
-            if (each.is(ModTags.SHEATHABLE)) {
+            if (isBlade(each)) {
                 player.getCooldowns().addCooldown(each.getItem(), THROW_INTERVAL);
             }
         }
@@ -42,15 +44,20 @@ public final class Blades {
         return InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide);
     }
 
+    /** What goes in a sheath, and is thrown unless a right click does something else. */
+    public static boolean isBlade(ItemStack stack) {
+        return !stack.is(ModTags.KEEPS_OWN_RULES) && (stack.is(ModTags.SHEATHABLE) || Weapon.DAGGER.is(stack));
+    }
+
     private static boolean canThrow(Player player, ItemStack stack) {
-        return stack.is(ModTags.SHEATHABLE) && (player.hasInfiniteMaterials() || !ThrowRules.isLastDurability(stack));
+        return isBlade(stack) && (stack.getItem() instanceof DaggerItem || !Weapon.hasOwnUse(stack)) && (player.hasInfiniteMaterials() || !ThrowRules.isLastDurability(stack));
     }
 
     private static void throwBlade(ServerPlayer player, InteractionHand hand, ItemStack stack) {
         ItemStack thrown = stack.copyWithCount(1);
         thrown.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
         ThrownBlade blade = new ThrownBlade(player.serverLevel(), player, thrown);
-        blade.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, thrown.is(ModTags.DAGGERS) ? 1.6F : 0.85F, 0.5F);
+        blade.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, Weapon.DAGGER.is(thrown) ? 1.6F : 0.85F, 0.5F);
         if (player.hasInfiniteMaterials()) {
             blade.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
         } else {

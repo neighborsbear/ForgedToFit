@@ -224,6 +224,8 @@
   "forgedtofit.configuration.shield_thorns.tooltip": "막은 공격을 되돌려 줌",
   "forgedtofit.configuration.combine_enchantments": "인챈트 함께 붙이기",
   "forgedtofit.configuration.combine_enchantments.tooltip": "강타, 살충, 찌르기만 하나씩",
+  "forgedtofit.configuration.other_mods": "다른 모드의 무기",
+  "forgedtofit.configuration.other_mods.tooltip": "이름이 낫, 단검, 레이피어인 다른 모드의 무기도 같은 방식으로 싸움. 태그에 넣은 무기는 항상 적용",
   "forgedtofit.configuration.anvil_cost": "모루 비용",
   "forgedtofit.configuration.anvil_cost.tooltip": "쓸수록 비싸지지 않고 한도가 없음"
 }

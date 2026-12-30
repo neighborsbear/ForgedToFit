@@ -22,7 +22,11 @@ public class HammerItem extends MaceItem {
 
     /** 20% of the mace's for wood and gold, then 30, 40, 50 and 55%. */
     public float smashShare() {
-        float bonus = this.tier.getAttackDamageBonus();
+        return smashShare(this.tier);
+    }
+
+    public static float smashShare(Tier tier) {
+        float bonus = tier.getAttackDamageBonus();
         return bonus >= 4.0F ? 0.55F : 0.2F + 0.1F * bonus;
     }
 

@@ -27,7 +27,8 @@ public enum Feature {
     INFINITE_BUCKETS("Infinity on buckets, from a book on the anvil"),
     SHIELD_THORNS("Thorns on shields"),
     COMBINE_ENCHANTMENTS("Vanilla enchantments that exclude each other go together, except Smite, Bane of Arthropods and Impaling"),
-    ANVIL_COST("The anvil never gets more expensive with use, and has no 40 level limit");
+    ANVIL_COST("The anvil never gets more expensive with use, and has no 40 level limit"),
+    OTHER_MODS("Scythes, daggers and rapiers of other mods fight like the ones here, known by their name. Items in the tags always do");
 
     public final String comment;
 

@@ -5,10 +5,12 @@ import java.util.List;
 import java.util.UUID;
 
 import com.mojang.authlib.GameProfile;
+import com.neighborsbear.forgedtofit.api.Weapon;
 import com.neighborsbear.forgedtofit.combat.Blades;
 import com.neighborsbear.forgedtofit.combat.Bullet;
 import com.neighborsbear.forgedtofit.combat.Combat;
 import com.neighborsbear.forgedtofit.combat.Gauntlets;
+import com.neighborsbear.forgedtofit.combat.Shields;
 import com.neighborsbear.forgedtofit.combat.ThrownBlade;
 import com.neighborsbear.forgedtofit.item.GunItem;
 import com.neighborsbear.forgedtofit.item.SheathContents;
@@ -830,6 +832,185 @@ public final class FeatureTests {
             f.player.hurt(f.level.damageSources().mobAttack(pig), 8.0F);
             f.near("bare handed guard", 4.0, lost(f.player));
         }
+        f.done();
+    }
+
+    // ---- Weapons of other mods, named or tagged by them ----
+
+    @GameTest(template = EMPTY, timeoutTicks = 120)
+    public static void otherScythe(GameTestHelper helper) {
+        FeatureTests f = new FeatureTests(helper);
+        LivingEntity a = f.pig(3.7, 2.9);
+        LivingEntity b = f.pig(5.3, 2.9);
+        f.hold(stack("othermod:moon_scythe"));
+        f.yes("a scythe by name", Weapon.SCYTHE.is(f.player.getMainHandItem()));
+        f.hit(a);
+        f.near("target", 6.0, lost(a));
+        f.near("beside it", 6.0, lost(b));
+        a.discard();
+        b.discard();
+
+        LivingEntity c = f.pig(3.7, 2.9);
+        LivingEntity d = f.pig(5.3, 2.9);
+        f.hold(stack("othermod:kept_scythe"));
+        f.yes("kept scythe keeps its own rules", !Weapon.SCYTHE.is(f.player.getMainHandItem()));
+        f.hit(c);
+        f.yes("beside it is not hit with full damage: " + lost(d), lost(d) < 6.0F);
+        c.discard();
+        d.discard();
+
+        for (int x = 2; x < 7; x++) for (int z = 3; z < 8; z++) {
+            helper.setBlock(x, 1, z, Blocks.FARMLAND);
+            helper.setBlock(x, 2, z, ((CropBlock) Blocks.WHEAT).getStateForAge(x == 3 ? 3 : 7));
+        }
+        f.hold(stack("othermod:moon_scythe"));
+        f.player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(4, 2, 5)));
+        f.yes("ripe neighbours are cut", helper.getBlockState(new BlockPos(5, 2, 6)).isAir() && helper.getBlockState(new BlockPos(4, 2, 4)).isAir());
+        f.yes("unripe ones are not", !helper.getBlockState(new BlockPos(3, 2, 5)).isAir());
+        f.yes("only 3x3", !helper.getBlockState(new BlockPos(6, 2, 5)).isAir());
+        f.done();
+    }
+
+    @GameTest(template = EMPTY, timeoutTicks = 60)
+    public static void otherDagger(GameTestHelper helper) {
+        FeatureTests f = new FeatureTests(helper);
+        f.player.setItemInHand(InteractionHand.OFF_HAND, stack("othermod:moon_dagger"));
+        f.hold(stack("othermod:moon_dagger"));
+        f.yes("a dagger by name", Weapon.DAGGER.is(f.player.getMainHandItem()));
+        f.near("two of them, speed", 3.0, f.player.getAttributeValue(Attributes.ATTACK_SPEED));
+        f.player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+
+        // Thrown by the rule itself, from a Blades call.
+        f.hold(stack("othermod:moon_dagger"));
+        f.player.setXRot(5.0F);
+        int before = f.all(ThrownBlade.class).size();
+        f.yes("thrown", Blades.use(f.level, f.player, InteractionHand.MAIN_HAND).getResult().consumesAction());
+        f.yes("a ThrownBlade exists", f.all(ThrownBlade.class).size() == before + 1);
+
+        // Thrown by the right click, through the event in Projectiles.
+        f.player.setItemInHand(InteractionHand.MAIN_HAND, stack("othermod:moon_dagger"));
+        f.ready();
+        f.player.setXRot(5.0F);
+        before = f.all(ThrownBlade.class).size();
+        f.yes("thrown by the right click", f.player.gameMode.useItem(f.player, f.level, f.player.getMainHandItem(), InteractionHand.MAIN_HAND).consumesAction());
+        f.yes("a second ThrownBlade exists", f.all(ThrownBlade.class).size() == before + 1);
+        f.yes("the hand is empty after the throw", f.player.getMainHandItem().isEmpty());
+
+        // A dagger with a use of its own keeps it.
+        ItemStack knife = f.hold(stack("othermod:use_dagger"));
+        f.yes("a dagger by name", Weapon.DAGGER.is(knife));
+        f.yes("it has a use of its own", Weapon.hasOwnUse(knife));
+        before = f.all(ThrownBlade.class).size();
+        f.yes("not thrown by Blades", !Blades.use(f.level, f.player, InteractionHand.MAIN_HAND).getResult().consumesAction());
+        f.player.gameMode.useItem(f.player, f.level, f.player.getMainHandItem(), InteractionHand.MAIN_HAND);
+        f.yes("not thrown by the right click", f.all(ThrownBlade.class).size() == before);
+        f.yes("still in the hand", f.player.getMainHandItem().is(item("othermod:use_dagger")));
+        f.done();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void otherRapier(GameTestHelper helper) {
+        FeatureTests f = new FeatureTests(helper);
+        LivingEntity husk = f.dummy(EntityType.HUSK, 4.5, 2.7, 180);
+        husk.getAttribute(Attributes.ARMOR).setBaseValue(20);
+        husk.getAttribute(Attributes.ARMOR_TOUGHNESS).setBaseValue(8);
+        f.hold(stack("othermod:moon_rapier"));
+        f.yes("a rapier by name", Weapon.RAPIER.is(f.player.getMainHandItem()));
+        float rapier = f.hit(husk);
+        f.hold(stack("minecraft:iron_sword"));
+        float sword = f.hit(husk);
+        f.yes("rapier takes more through the armour: " + rapier + " against " + sword, rapier > sword && sword > 0.0F);
+        f.done();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void otherHammer(GameTestHelper helper) {
+        FeatureTests f = new FeatureTests(helper);
+        LivingEntity pig = f.pig(4.5, 2.7);
+        f.hold(stack("othermod:war_hammer"));
+        f.yes("a hammer by tag", Weapon.HAMMER.is(f.player.getMainHandItem()));
+        f.player.fallDistance = 3.0F;
+        f.player.setOnGround(false);
+        pig.invulnerableTime = 0;
+        float before = pig.getHealth();
+        f.player.attack(pig);
+        // Falling makes it a critical hit too, and the smash adds 40% of the mace's bonus, as it does for the iron tier.
+        f.near("war hammer from 3 blocks", 6 * 1.5 + 12 * 0.40 * 1.5, before - pig.getHealth());
+        f.yes("the fall is spent", f.player.fallDistance == 0.0F);
+
+        f.hold(stack("othermod:untagged_hammer"));
+        f.yes("not a hammer", !Weapon.HAMMER.is(f.player.getMainHandItem()));
+        f.player.fallDistance = 3.0F;
+        f.player.setOnGround(false);
+        pig.invulnerableTime = 0;
+        before = pig.getHealth();
+        f.player.attack(pig);
+        f.near("untagged hammer from 3 blocks", 6 * 1.5, before - pig.getHealth());
+        f.done();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void otherGauntlet(GameTestHelper helper) {
+        FeatureTests f = new FeatureTests(helper);
+        LivingEntity zombie = f.dummy(EntityType.ZOMBIE, 4.5, 2.7, 180);
+        f.hold(stack("othermod:fists"));
+        f.yes("a gauntlet by tag", Weapon.GAUNTLET.is(f.player.getMainHandItem()));
+        Gauntlets.setGuarding(f.player, true);
+        f.yes("guarding", Gauntlets.isGuarding(f.player));
+        f.player.invulnerableTime = 0;
+        f.player.hurt(f.level.damageSources().mobAttack(zombie), 8.0F);
+        f.near("half of 8", 4.0, lost(f.player));
+        f.player.attack(zombie);
+        f.near("no hitting while guarding", 0.0, lost(zombie));
+        Gauntlets.setGuarding(f.player, false);
+        f.done();
+    }
+
+    @GameTest(template = EMPTY, timeoutTicks = 60)
+    public static void otherStaff(GameTestHelper helper) {
+        FeatureTests f = new FeatureTests(helper);
+        Mob near = helper.spawn(EntityType.PIG, new Vec3(4.5, 2, 3.0));
+        Mob far = helper.spawn(EntityType.PIG, new Vec3(4.5, 2, 7.5));
+        double nearStart = near.getZ();
+        f.hold(stack("othermod:pole"));
+        f.yes("a staff by tag", Weapon.STAFF.is(f.player.getMainHandItem()));
+        Gauntlets.setGuarding(f.player, true);
+        f.yes("spinning", Gauntlets.isSpinning(f.player));
+        for (int i = 0; i < 10; i++) {
+            f.player.tickCount++; // The level counts this, not the player.
+            f.ticks(1);
+        }
+        helper.runAfterDelay(10, () -> {
+            f.yes("pushed away: from " + nearStart + " to " + near.getZ(), near.getZ() > nearStart + 0.2);
+            f.near("nobody is hurt", 0.0, lost(near));
+            f.near("far one is not hurt", 0.0, lost(far));
+            Gauntlets.setGuarding(f.player, false);
+            f.done();
+        });
+    }
+
+    @GameTest(template = EMPTY)
+    public static void otherPillow(GameTestHelper helper) {
+        FeatureTests f = new FeatureTests(helper);
+        LivingEntity pig = f.pig(4.5, 2.7);
+        f.hold(stack("othermod:cushion"));
+        f.yes("a pillow by tag", Weapon.PILLOW.is(f.player.getMainHandItem()));
+        f.near("no damage", 0.0, f.hit(pig));
+        f.done();
+    }
+
+    @GameTest(template = EMPTY, timeoutTicks = 60)
+    public static void otherShield(GameTestHelper helper) {
+        FeatureTests f = new FeatureTests(helper);
+        ItemStack round = stack("othermod:round_shield");
+        f.raise(round);
+        int down = Shields.disabledTicks(round, 100);
+        f.yes("round shield is down for 20 ticks, was " + down, down == 20);
+        f.player.disableShield();
+        f.ticks(19);
+        f.yes("still down", f.player.getCooldowns().isOnCooldown(round.getItem()));
+        f.ticks(2);
+        f.yes("up again", !f.player.getCooldowns().isOnCooldown(round.getItem()));
         f.done();
     }
 }

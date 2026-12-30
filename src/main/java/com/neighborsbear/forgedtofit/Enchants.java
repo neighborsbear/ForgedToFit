@@ -1,5 +1,6 @@
 package com.neighborsbear.forgedtofit;
 
+import com.neighborsbear.forgedtofit.api.Weapon;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.neighborsbear.forgedtofit.item.GunItem;
@@ -88,6 +89,9 @@ public final class Enchants {
         if (enchantment.is(Enchantments.KNOCKBACK)) {
             return stack.is(ModTags.PILLOWS);
         }
+        if (enchantment.is(BACKSTABBING) || enchantment.is(FARMERS_BACKSTABBING)) {
+            return Weapon.DAGGER.is(stack);
+        }
         if (enchantment.is(FULL_CHARGE)) {
             return gun;
         }
@@ -105,7 +109,7 @@ public final class Enchants {
             return null;
         }
         return !one.equals(other) && !both(one, other, ModTags.ONE_CREATURE) && !both(one, other, ModTags.ONE_ARROW_ELEMENT)
-                && !both(one, other, ModTags.ONE_MELEE_ELEMENT) && !both(one, other, ModTags.ONE_RETURN);
+                && !both(one, other, ModTags.ONE_MELEE_ELEMENT) && !both(one, other, ModTags.ONE_RETURN) && !both(one, other, ModTags.ONE_SHARPNESS);
     }
 
     private static boolean both(Holder<Enchantment> one, Holder<Enchantment> other, TagKey<Enchantment> tag) {

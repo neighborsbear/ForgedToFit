@@ -3,6 +3,22 @@
     "forgedtofit:iron_gauntlet",
     "forgedtofit:golden_gauntlet",
     "forgedtofit:diamond_gauntlet",
-    "forgedtofit:netherite_gauntlet"
+    "forgedtofit:netherite_gauntlet",
+    {
+      "id": "#c:tools/gauntlet",
+      "required": false
+    },
+    {
+      "id": "#c:gauntlet",
+      "required": false
+    },
+    {
+      "id": "#c:tools/gauntlets",
+      "required": false
+    },
+    {
+      "id": "#c:gauntlets",
+      "required": false
+    }
   ]
 }

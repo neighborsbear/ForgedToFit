@@ -1,5 +1,6 @@
 package com.neighborsbear.forgedtofit;
 
+import net.neoforged.neoforge.registries.datamaps.DataMapType;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -144,6 +145,9 @@ public final class ModContent {
                 .displayItems((parameters, output) -> SHOWN.stream().filter(e -> e.getKey().on()).forEach(e -> output.accept(e.getValue().get())))
                 .build());
     }
+
+    /** For shields of other mods: how many seconds they are down after an axe. */
+    public static final DataMapType<Item, Float> SHIELD_DOWNTIME = DataMapType.builder(ForgedToFit.id("shield_downtime"), Registries.ITEM, Codec.floatRange(0.0F, 60.0F)).build();
 
     private ModContent() {
     }

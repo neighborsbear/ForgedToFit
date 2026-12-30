@@ -1,5 +1,6 @@
 package com.neighborsbear.forgedtofit.client;
 
+import net.minecraft.client.Minecraft;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.neighborsbear.forgedtofit.ForgedToFit;
 import com.neighborsbear.forgedtofit.combat.Gauntlets;
@@ -57,7 +58,9 @@ public class GauntletLayer extends RenderLayer<AbstractClientPlayer, PlayerModel
     }
 
     private static ResourceLocation texture(ItemStack gauntlet) {
-        return BuiltInRegistries.ITEM.getKey(gauntlet.getItem()).withPath(path -> "textures/entity/gauntlet/" + path + ".png");
+        ResourceLocation own = BuiltInRegistries.ITEM.getKey(gauntlet.getItem()).withPath(path -> "textures/entity/gauntlet/" + path + ".png");
+        // A gauntlet of another mod may come without a picture for the arm.
+        return Minecraft.getInstance().getResourceManager().getResource(own).isPresent() ? own : ForgedToFit.id("textures/entity/gauntlet/iron_gauntlet.png");
     }
 
     @Override

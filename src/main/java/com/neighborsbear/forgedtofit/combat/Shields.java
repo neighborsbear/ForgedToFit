@@ -1,5 +1,6 @@
 package com.neighborsbear.forgedtofit.combat;
 
+import com.neighborsbear.forgedtofit.ModContent;
 import com.neighborsbear.forgedtofit.Enchants;
 import com.neighborsbear.forgedtofit.Feature;
 import com.neighborsbear.forgedtofit.item.GunItem;
@@ -26,7 +27,11 @@ public final class Shields {
 
     /** How long this shield is down after an axe or a crossbow, in ticks. */
     public static int disabledTicks(ItemStack shield, int vanilla) {
-        return shield.getItem() instanceof TieredShieldItem tiered ? tiered.disabledTicks() : vanilla;
+        if (shield.getItem() instanceof TieredShieldItem tiered) {
+            return tiered.disabledTicks();
+        }
+        Float seconds = shield.getItemHolder().getData(ModContent.SHIELD_DOWNTIME);
+        return seconds != null ? Math.round(seconds * 20.0F) : vanilla;
     }
 
     @SubscribeEvent

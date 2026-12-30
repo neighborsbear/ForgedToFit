@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "minecraft:sharpness",
+      "required": false
+    },
+    {
+      "id": "forgedtofit:impact",
+      "required": false
+    }
+  ]
+}

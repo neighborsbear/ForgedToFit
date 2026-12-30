@@ -1,5 +1,6 @@
 package com.neighborsbear.forgedtofit.compat;
 
+import com.neighborsbear.forgedtofit.api.Weapon;
 import java.util.Optional;
 
 import com.neighborsbear.forgedtofit.item.GauntletItem;
@@ -23,7 +24,7 @@ public final class Curio {
 
     private static final class Inside {
         static Optional<SlotResult> find(LivingEntity entity) {
-            return CuriosApi.getCuriosInventory(entity).flatMap(inventory -> inventory.findFirstCurio(stack -> stack.getItem() instanceof GauntletItem));
+            return CuriosApi.getCuriosInventory(entity).flatMap(inventory -> inventory.findFirstCurio(Weapon.GAUNTLET::is));
         }
     }
 }

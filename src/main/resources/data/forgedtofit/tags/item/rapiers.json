@@ -3,6 +3,22 @@
     "forgedtofit:iron_rapier",
     "forgedtofit:golden_rapier",
     "forgedtofit:diamond_rapier",
-    "forgedtofit:netherite_rapier"
+    "forgedtofit:netherite_rapier",
+    {
+      "id": "#c:tools/rapier",
+      "required": false
+    },
+    {
+      "id": "#c:rapier",
+      "required": false
+    },
+    {
+      "id": "#c:tools/rapiers",
+      "required": false
+    },
+    {
+      "id": "#c:rapiers",
+      "required": false
+    }
   ]
 }

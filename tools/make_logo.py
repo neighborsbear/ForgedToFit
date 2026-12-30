@@ -1,4 +1,4 @@
-"""The logo: two daggers on an anvil, still glowing from the forge.
+"""The logo: two daggers crossed on an anvil, still glowing from the forge.
 
 python3 tools/make_logo.py <folder with anvil.png and anvil_top.png from the game> [big.png]
 """
@@ -81,33 +81,39 @@ for (x0, y0, z0), (x1, y1, z1) in (((2, 0, 2), (14, 4, 14)), ((4, 4, 3), (12, 5,
 scene = Scene(view, SCALE, (W * 0.5, W * 0.62))
 scene.voxels(anvil, lambda p: (p[0] - 8, p[1] - 14.5, p[2] - 8))
 
-# Two daggers, points down, side by side. The blades are hot, most of all at the points.
+# Two daggers, points down, crossed. The blades are hot, most of all at the points.
 image = np.array(Image.open('src/main/resources/assets/forgedtofit/textures/item/iron_dagger.png').convert('RGBA'))
 dagger = {(x, 15 - y): image[y, x, :3].astype(float) for y in range(16) for x in range(16) if image[y, x, 3] > 60}
 far = max(x + y for x, y in dagger)
 hot, cold = {}, {}
 for (x, y), color in dagger.items():
-    heat = np.clip((x + y - 13) / (far - 13), 0, 1)
-    glow = np.array([228, 62, 20]) * (1 - heat) + np.array([255, 200, 70]) * heat
-    mix = min(1, heat * 2.2)
-    bright = 1 if heat == 0 else 0.6 + 0.62 * color.sum() / 765
-    (hot if heat > 0.25 else cold)[(x, y, 0)] = tuple(np.clip((color * (1 - mix) + glow * mix) * bright, 0, 255))
-SIZE, LEAN, APART = 1.5, np.radians(27), 3.4
+    heat = np.clip((x + y - 22) / (far - 22), 0, 1)
+    glow = np.array([232, 74, 24]) * (1 - heat) + np.array([255, 206, 76]) * heat
+    mix = min(1, heat * 2.5)
+    bright = 1 if heat == 0 else 0.62 + 0.62 * color.sum() / 765
+    (hot if heat > 0.2 else cold)[(x, y, 0)] = tuple(np.clip((color * (1 - mix) + glow * mix) * bright, 0, 255))
+SIZE, LEAN, CROSS = 1.55, np.radians(40), 12.5
+# They face the viewer more than the anvil does, so that the cross stays a cross.
+face = np.linalg.inv(turn('y', -32)) @ turn('y', -8)
 
 
 def placed(way):
-    """way: 1 leans to the right, -1 to the left."""
+    """way: 1 leans to the right, in front; -1 to the left, behind."""
     def place(p):
-        along, across = (far + 2 - p[0] - p[1]) * 0.5 ** 0.5 * SIZE, (p[0] - p[1]) * 0.5 ** 0.5 * SIZE
-        x = along * np.sin(LEAN) + across * np.cos(LEAN)
+        along, across = (far + 2 - p[0] - p[1]) * 0.5 ** 0.5 * SIZE, (p[1] - p[0]) * 0.5 ** 0.5 * SIZE
+        x = (along - CROSS) * np.sin(LEAN) + across * np.cos(LEAN)
         y = along * np.cos(LEAN) - across * np.sin(LEAN)
-        return way * (x + APART), y + 1.6, (p[2] - 0.5) * 1.6 * way
+        return face @ np.array([way * x, y + 2.4, way * 1.3 + (p[2] - 0.5) * 1.6 * way])
     return place
 
 
-for way in (1, -1):
-    scene.voxels(cold, placed(way))
-    scene.voxels(hot, placed(way), glow=True)
+def tinted(cells, share):
+    return {at: tuple(c * share for c in color) for at, color in cells.items()}
+
+
+for way, share in ((1, 1), (-1, 0.8)):
+    scene.voxels(tinted(cold, share), placed(way))
+    scene.voxels(tinted(hot, share), placed(way), glow=True)
 
 # Sparks from the point.
 rng = np.random.default_rng(5)

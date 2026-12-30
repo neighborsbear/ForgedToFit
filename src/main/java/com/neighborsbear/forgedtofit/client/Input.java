@@ -72,8 +72,8 @@ public final class Input {
             guarding = false;
             return;
         }
-        boolean can = game.screen == null && game.options.keyUse.isDown() && player.getMainHandItem().isEmpty() && player.getOffhandItem().isEmpty()
-                && !Gauntlets.worn(player).isEmpty() && !player.isSpectator();
+        boolean can = game.screen == null && game.options.keyUse.isDown() && (!player.getMainHandItem().isEmpty() || player.getOffhandItem().isEmpty())
+                && Gauntlets.canHold(player) && !player.isSpectator();
         boolean free = guarding || game.hitResult == null || game.hitResult.getType() == HitResult.Type.MISS
                 || game.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof net.minecraft.world.entity.monster.Enemy;
         boolean now = can && free;

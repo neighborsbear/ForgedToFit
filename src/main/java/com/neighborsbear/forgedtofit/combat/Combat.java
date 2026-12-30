@@ -1,5 +1,10 @@
 package com.neighborsbear.forgedtofit.combat;
 
+import net.minecraft.world.item.TieredItem;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.MaceItem;
+import com.neighborsbear.forgedtofit.item.HammerItem;
+import com.neighborsbear.forgedtofit.api.Weapon;
 import java.util.Comparator;
 import java.util.List;
 
@@ -59,6 +64,7 @@ public final class Combat {
     private static final AttributeModifier.Operation ADD = AttributeModifier.Operation.ADD_VALUE;
     private static final float DUAL_DAMAGE = 5.0F / 6.0F;
     private static final int DUAL_HURT_PAUSE = 6;
+    private static final int GAUNTLET_HURT_PAUSE = 4;
     /** Nobody is hurt again while more than this is left on the clock. */
     private static final int HURT_THRESHOLD = 10;
     private static boolean harvesting;
@@ -99,7 +105,7 @@ public final class Combat {
     // ---- Two daggers ----
 
     public static boolean isDual(Player player) {
-        return Feature.DAGGER.on() && player.getMainHandItem().getItem() instanceof DaggerItem && player.getOffhandItem().getItem() instanceof DaggerItem;
+        return Weapon.DAGGER.is(player.getMainHandItem()) && Weapon.DAGGER.is(player.getOffhandItem());
     }
 
     @SubscribeEvent
@@ -131,7 +137,7 @@ public final class Combat {
             vanilla.run();
             return;
         }
-        if (player.getMainHandItem().getItem() instanceof PillowItem) {
+        if (Weapon.PILLOW.is(player.getMainHandItem())) {
             hitWithPillow(player, target);
             return;
         }
@@ -168,12 +174,31 @@ public final class Combat {
 
     private static void swing(Player player, Entity target, Runnable vanilla) {
         ItemStack weapon = player.getMainHandItem();
-        if (weapon.getItem() instanceof ScytheItem && player.level() instanceof ServerLevel level && target instanceof LivingEntity primary
+        if (Weapon.SCYTHE.is(weapon) && player.level() instanceof ServerLevel level && target instanceof LivingEntity primary
                 && player.getAttackStrengthScale(0.5F) > 0.9F) {
             reap(player, level, weapon, primary, vanilla);
         } else {
+            boolean smash = isForeignHammer(weapon) && MaceItem.canSmashAttack(player);
             vanilla.run();
+            if (smash && target instanceof LivingEntity living && living.getLastHurtByMob() == player && living.hurtTime == living.hurtDuration) {
+                Items.MACE.hurtEnemy(weapon, living, player);
+                player.resetFallDistance();
+            }
         }
+    }
+
+    /** A hammer of another mod that is no mace. Ours and any other mace smash by themselves. */
+    private static boolean isForeignHammer(ItemStack weapon) {
+        return Weapon.HAMMER.is(weapon) && !(weapon.getItem() instanceof MaceItem);
+    }
+
+    /** What the fall adds to a hit with such a hammer. */
+    public static float smashBonus(ItemStack weapon, Entity target, DamageSource source, float vanilla) {
+        if (!isForeignHammer(weapon)) {
+            return vanilla;
+        }
+        float share = weapon.getItem() instanceof TieredItem tiered ? HammerItem.smashShare(tiered.getTier()) : 0.4F;
+        return vanilla + Items.MACE.getAttackDamageBonus(target, 0.0F, source) * share;
     }
 
     /** Everyone in front, nearest first. A shield that blocks ends the swing. */
@@ -260,7 +285,7 @@ public final class Combat {
             return;
         }
         ItemStack weapon = attacker.getWeaponItem();
-        if (Feature.DAGGER.on() && (weapon.is(ModTags.DAGGERS) || weapon.is(ModTags.KNIVES)) && isBehind(target, source.getSourcePosition())) {
+        if ((Weapon.DAGGER.is(weapon) || Feature.DAGGER.on() && weapon.is(ModTags.KNIVES)) && isBehind(target, source.getSourcePosition())) {
             float times = backstab(weapon);
             if (times > 1.0F) {
                 event.setAmount(event.getAmount() * times);
@@ -272,9 +297,11 @@ public final class Combat {
             event.setInvulnerabilityTicks(HURT_THRESHOLD + DUAL_HURT_PAUSE);
         } else if (weapon.getItem() instanceof FastWeapon fast) {
             event.setInvulnerabilityTicks(HURT_THRESHOLD + fast.hurtPause());
+        } else if (Weapon.GAUNTLET.is(weapon)) {
+            event.setInvulnerabilityTicks(HURT_THRESHOLD + GAUNTLET_HURT_PAUSE);
         }
-        if (Feature.RAPIER.on() && weapon.getItem() instanceof RapierItem rapier) {
-            float ignored = rapier.ignoredArmor(target.getArmorValue());
+        if (Weapon.RAPIER.is(weapon)) {
+            float ignored = weapon.getItem() instanceof RapierItem rapier ? rapier.ignoredArmor(target.getArmorValue()) : RapierItem.usualShare(target.getArmorValue());
             event.addReductionModifier(DamageContainer.Reduction.ARMOR, (container, reduction) -> reduction * (1.0F - ignored));
         }
     }
@@ -285,7 +312,7 @@ public final class Combat {
         if (level > 0) {
             return 1.2F + 0.2F * level;
         }
-        return weapon.is(ModTags.DAGGERS) && Enchants.level(weapon, Enchants.FARMERS_BACKSTABBING) == 0 ? 1.2F : 1.0F;
+        return Weapon.DAGGER.is(weapon) && Enchants.level(weapon, Enchants.FARMERS_BACKSTABBING) == 0 ? 1.2F : 1.0F;
     }
 
     /** Behind as Farmer's Delight counts it: 120 degrees at the back. */
@@ -301,8 +328,8 @@ public final class Combat {
 
     @SubscribeEvent
     static void onBreak(BlockEvent.BreakEvent event) {
-        if (harvesting || !Feature.SCYTHE.on() || !(event.getPlayer() instanceof ServerPlayer player)
-                || !player.getMainHandItem().is(ModTags.SCYTHES) || !cuts(event.getState())) {
+        if (harvesting || !(event.getPlayer() instanceof ServerPlayer player)
+                || !Weapon.SCYTHE.is(player.getMainHandItem()) || !cuts(event.getState())) {
             return;
         }
         ItemStack scythe = player.getMainHandItem();

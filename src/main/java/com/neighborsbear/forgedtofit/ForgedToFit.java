@@ -34,6 +34,7 @@ public final class ForgedToFit {
         ModContent.register(bus);
         bus.addListener(Network::register);
         bus.addListener(ForgedToFit::addPacks);
+        bus.addListener((net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent event) -> event.register(ModContent.SHIELD_DOWNTIME));
         NeoForge.EVENT_BUS.addListener(Settings::onLogin);
         for (Class<?> each : new Class<?>[] {Combat.class, Gauntlets.class, Projectiles.class, Shields.class, Sheaths.class, Oblige.class, Enchants.class}) {
             NeoForge.EVENT_BUS.register(each);

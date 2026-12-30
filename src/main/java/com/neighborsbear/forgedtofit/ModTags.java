@@ -24,11 +24,16 @@ public final class ModTags {
     public static final TagKey<Item> SHIELDS = item("shields");
     public static final TagKey<Block> SCYTHE_CUTS = TagKey.create(Registries.BLOCK, ForgedToFit.id("scythe_cuts"));
 
+    /** Items that none of the weapon rules touch, whatever they are called and whichever tag they are in. */
+    public static final TagKey<Item> KEEPS_OWN_RULES = item("keeps_own_rules");
+
     /** Enchantments of which only one goes on an item, even with COMBINE_ENCHANTMENTS on. */
     public static final TagKey<Enchantment> ONE_CREATURE = enchantment("one_creature");
     public static final TagKey<Enchantment> ONE_ARROW_ELEMENT = enchantment("one_arrow_element");
     public static final TagKey<Enchantment> ONE_MELEE_ELEMENT = enchantment("one_melee_element");
     public static final TagKey<Enchantment> ONE_RETURN = enchantment("one_return");
+
+    public static final TagKey<Enchantment> ONE_SHARPNESS = enchantment("one_sharpness");
 
     private ModTags() {
     }

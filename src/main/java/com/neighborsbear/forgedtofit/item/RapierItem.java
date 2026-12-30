@@ -22,6 +22,10 @@ public class RapierItem extends SwordItem {
 
     /** The share of the armour's protection that is ignored: 2.5% a point, at most half. */
     public float ignoredArmor(double armor) {
+        return usualShare(armor);
+    }
+
+    public static float usualShare(double armor) {
         return (float) Math.min(0.5, armor * 0.025);
     }
 

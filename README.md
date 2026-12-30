@@ -48,7 +48,7 @@ Weapons that fit in with the vanilla ones, each with its own way to fight, and e
 
 ## 다른 모드에서 쓰기
 
-`DaggerItem`, `GauntletItem`, `RapierItem`, `ScytheItem`, `HammerItem`, `StaffItem`, `GunItem`, `TieredShieldItem`을 상속하고 `forgedtofit:daggers` 같은 태그에 넣으면 같은 규칙으로 움직입니다. 총은 발 수, 피해, 장전 시간을 메서드로 바꿉니다.
+다른 모드의 무기도 이 모드의 방식으로 싸웁니다. 피해, 속도, 사거리, 모습은 그 무기의 것을 그대로 씁니다. 이름이 낫, 단검, 레이피어(`_scythe`, `_dagger`, `_rapier`)로 끝나는 무기는 저절로 알아보고, 나머지는 태그에 넣으면 됩니다. 방법은 [모드 제작자용 설명서](docs/for-mod-makers.md)에 있습니다. ([English](docs/for-mod-makers.en.md))
 
 ## 만들기
 

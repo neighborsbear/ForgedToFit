@@ -48,12 +48,12 @@ public final class Hands {
             pose.popPose();
             return;
         }
-        if (event.getItemStack().getItem() instanceof StaffItem && player.isUsingItem() && player.getUsedItemHand() == event.getHand()) {
+        if (Gauntlets.isSpinning(player) && (player.isUsingItem() ? player.getUsedItemHand() : InteractionHand.MAIN_HAND) == event.getHand()) {
             event.setCanceled(true);
             float side = arm == HumanoidArm.RIGHT ? 1.0F : -1.0F;
             pose.pushPose();
             pose.translate(side * 0.25F, -0.35F, -0.95F);
-            pose.mulPose(Axis.ZP.rotationDegrees(-side * (player.getTicksUsingItem() + event.getPartialTick()) * 36.0F));
+            pose.mulPose(Axis.ZP.rotationDegrees(-side * ((player.isUsingItem() ? player.getTicksUsingItem() : player.tickCount) + event.getPartialTick()) * 36.0F));
             // The icon lies on the diagonal, so its middle is the middle of the staff.
             pose.scale(1.1F, 1.1F, 1.1F);
             hands.renderItem(player, event.getItemStack(), ItemDisplayContext.FIXED, arm == HumanoidArm.LEFT, pose, event.getMultiBufferSource(), event.getPackedLight());

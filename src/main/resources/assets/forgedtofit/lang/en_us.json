@@ -201,5 +201,6 @@
   "forgedtofit.configuration.infinite_buckets": "Endless buckets",
   "forgedtofit.configuration.shield_thorns": "Thorns on shields",
   "forgedtofit.configuration.combine_enchantments": "Combine enchantments",
+  "forgedtofit.configuration.other_mods": "Weapons of other mods",
   "forgedtofit.configuration.anvil_cost": "Gentle anvils"
 }
